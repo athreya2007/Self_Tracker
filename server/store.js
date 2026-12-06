@@ -16,25 +16,27 @@ export function getTodayStr() {
 }
 
 function createSeedData() {
-  const today = new Date();
   const scores = {};
-  const sampleDeltas = [0, 6, 8, -4, 7, 9];
-  let running = 50;
+  if (process.env.DEMO_MODE === 'true') {
+    const today = new Date();
+    const sampleDeltas = [0, 6, 8, -4, 7, 9];
+    let running = 0;
 
-  for (let i = 6; i >= 1; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const delta = sampleDeltas[6 - i] ?? 4;
-    running = Math.max(0, running + delta);
-    scores[key] = {
-      score: running,
-      delta,
-      completed: delta >= 0 ? 3 : 1,
-      skipped: delta < 0 ? 2 : 0,
-      total: 4,
-      isSample: true
-    };
+    for (let i = 6; i >= 1; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const delta = sampleDeltas[6 - i] ?? 4;
+      running = Math.max(0, running + delta);
+      scores[key] = {
+        score: running,
+        delta,
+        completed: delta >= 0 ? 3 : 1,
+        skipped: delta < 0 ? 2 : 0,
+        total: 4,
+        isSample: true
+      };
+    }
   }
 
   return {
@@ -119,7 +121,7 @@ export function recalculateScoreForDate(db, dateStr) {
     .sort();
   const baseScore = priorDates.length > 0
     ? db.dailyScores[priorDates[priorDates.length - 1]].score
-    : 50;
+    : 0;
 
   let delta = 0;
   if (total > 0) {

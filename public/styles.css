@@ -1,13 +1,14 @@
 :root {
-  --bg: #0b1120;
-  --card: #111827;
-  --border: #1f2937;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --primary: #6366f1;
-  --green: #22c55e;
-  --red: #ef4444;
-  --amber: #f59e0b;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --surface: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #16a34a;
+  --primary-hover: #15803d;
+  --green: #16a34a;
+  --red: #dc2626;
 }
 
 * {
@@ -40,6 +41,7 @@ body {
 .header h1 {
   margin: 0;
   font-size: 1.5rem;
+  color: var(--text);
 }
 
 .subtitle {
@@ -62,6 +64,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 0.4rem 0.9rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .score-label {
@@ -86,8 +89,9 @@ body {
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 1rem 1.1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 .card-full {
@@ -133,7 +137,7 @@ body {
 }
 
 .legend-chip {
-  background: #0f172a;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.25rem 0.5rem;
@@ -141,7 +145,8 @@ body {
 }
 
 .task-form,
-.settings-row {
+.settings-row,
+.coach-form {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -151,7 +156,7 @@ body {
 input[type="text"],
 input[type="email"],
 textarea {
-  background: #0f172a;
+  background: #ffffff;
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -159,7 +164,14 @@ textarea {
   font: inherit;
 }
 
-.task-form input[type="text"] {
+input:focus,
+textarea:focus {
+  outline: 2px solid rgba(22, 163, 74, 0.25);
+  border-color: var(--green);
+}
+
+.task-form input[type="text"],
+.coach-form input[type="text"] {
   flex: 1;
   min-width: 160px;
 }
@@ -187,13 +199,21 @@ textarea {
 
 .btn-primary {
   background: var(--primary);
-  color: #fff;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
 }
 
 .btn-outline {
-  background: transparent;
+  background: #ffffff;
   color: var(--text);
   border: 1px solid var(--border);
+}
+
+.btn-outline:hover {
+  background: var(--surface);
 }
 
 .btn-sm {
@@ -215,7 +235,7 @@ textarea {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  background: #0f172a;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.6rem 0.75rem;
@@ -229,13 +249,36 @@ textarea {
 .task-item.skipped .task-title {
   text-decoration: line-through;
   color: var(--red);
-  opacity: 0.8;
 }
 
 .task-actions {
   display: flex;
   gap: 0.35rem;
   flex-shrink: 0;
+}
+
+.coach-log {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  min-height: 120px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.coach-msg {
+  margin: 0 0 0.5rem;
+}
+
+.coach-msg strong {
+  color: var(--green);
+}
+
+.coach-msg.user strong {
+  color: var(--text);
 }
 
 .status-msg {

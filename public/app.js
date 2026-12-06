@@ -30,7 +30,7 @@ function render() {
 
   el('todayLabel').textContent = `Today: ${state.today}`;
   const history = state.scoreHistory || [];
-  const latest = history[history.length - 1] || { score: 50, delta: 0 };
+  const latest = history[history.length - 1] || { score: 0, delta: 0 };
 
   el('currentScore').textContent = latest.score;
   const deltaEl = el('currentDelta');
@@ -131,7 +131,7 @@ function renderChart(history) {
 
   const polyline = document.createElementNS(ns, 'polyline');
   polyline.setAttribute('fill', 'none');
-  polyline.setAttribute('stroke', '#6366f1');
+  polyline.setAttribute('stroke', '#16a34a');
   polyline.setAttribute('stroke-width', '3');
   polyline.setAttribute('stroke-linecap', 'round');
   polyline.setAttribute('stroke-linejoin', 'round');
@@ -143,14 +143,14 @@ function renderChart(history) {
     circle.setAttribute('cx', p.x);
     circle.setAttribute('cy', p.y);
     circle.setAttribute('r', '5');
-    circle.setAttribute('fill', p.delta >= 0 ? '#22c55e' : '#ef4444');
+    circle.setAttribute('fill', p.delta >= 0 ? '#16a34a' : '#dc2626');
     svg.appendChild(circle);
 
     const label = document.createElementNS(ns, 'text');
     label.setAttribute('x', p.x);
     label.setAttribute('y', p.y - 10);
     label.setAttribute('text-anchor', 'middle');
-    label.setAttribute('fill', '#cbd5e1');
+    label.setAttribute('fill', '#334155');
     label.setAttribute('font-size', '11');
     label.textContent = p.score;
     svg.appendChild(label);
@@ -278,6 +278,35 @@ el('testPushBtn').addEventListener('click', async () => {
   const res = await fetch('/api/push/test', { method: 'POST' });
   const data = await res.json();
   setStatus(data.message || 'Push request completed.');
+});
+
+el('coachForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = el('coachInput');
+  const message = input.value.trim();
+  if (!message) return;
+  input.value = '';
+
+  const log = el('coachLog');
+  const userP = document.createElement('p');
+  userP.className = 'coach-msg user';
+  userP.innerHTML = `<strong>You:</strong> `;
+  userP.appendChild(document.createTextNode(message));
+  log.appendChild(userP);
+
+  const res = await fetch('/api/ai/coach', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message })
+  });
+  const data = await res.json();
+
+  const botP = document.createElement('p');
+  botP.className = 'coach-msg';
+  botP.innerHTML = `<strong>Coach:</strong> `;
+  botP.appendChild(document.createTextNode(data.reply || data.error || 'No response.'));
+  log.appendChild(botP);
+  log.scrollTop = log.scrollHeight;
 });
 
 (async function init() {

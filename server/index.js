@@ -198,6 +198,64 @@ app.post('/api/email/test', async (req, res) => {
   res.status(result.ok ? 200 : 400).json(result);
 });
 
+app.post('/api/ai/coach', async (req, res) => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(400).json({
+      error: 'GEMINI_API_KEY is not set in .env. Add it to enable the AI Coach.'
+    });
+  }
+
+  const { message = '' } = req.body;
+  if (!message.trim()) {
+    return res.status(400).json({ error: 'Message is required.' });
+  }
+
+  const db = loadDb();
+  const today = getTodayStr();
+  const todayTasks = db.tasks.filter((t) => t.date === today);
+  const scratchpad = db.notes.find((n) => n.id === 'scratchpad')?.content || '';
+  const scoreObj = db.dailyScores[today] || { score: 0, delta: 0, completed: 0, skipped: 0, total: 0 };
+
+  const systemContext = [
+    'You are a concise, encouraging self-development coach.',
+    `Today is ${today}.`,
+    `Momentum score: ${scoreObj.score} (today's delta: ${scoreObj.delta >= 0 ? '+' : ''}${scoreObj.delta}).`,
+    `Today's tasks: ${todayTasks.map((t) => `[${t.status}] ${t.title}`).join('; ') || 'None yet'}.`,
+    `User notepad: ${scratchpad.slice(0, 600)}`
+  ].join('\n');
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: `${systemContext}\n\nUser: ${message.trim()}` }]
+            }
+          ]
+        })
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: data?.error?.message || 'Gemini API request failed.'
+      });
+    }
+
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
+    res.json({ reply });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to reach Gemini API.' });
+  }
+});
+
 const initialDb = loadDb();
 initWebPush(initialDb);
 startCronJobs();

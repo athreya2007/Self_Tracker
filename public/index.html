@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#6366f1" />
+  <meta name="theme-color" content="#16a34a" />
   <title>Self-Dev Tracker</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -56,6 +56,20 @@
           <span class="hint" id="noteStatus">Saved</span>
         </div>
         <textarea id="notepad" rows="12" placeholder="Write your daily reflections, ideas, or notes..."></textarea>
+      </section>
+
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>AI Coach (Gemini)</h2>
+          <span class="hint">Ask for advice, habit tips, or a daily review</span>
+        </div>
+        <div class="coach-log" id="coachLog">
+          <p class="coach-msg"><strong>Coach:</strong> Ask me anything about your goals, tasks, or notepad.</p>
+        </div>
+        <form class="coach-form" id="coachForm">
+          <input type="text" id="coachInput" placeholder="Ask your AI Coach..." required />
+          <button class="btn btn-primary" type="submit">Ask</button>
+        </form>
       </section>
 
       <section class="card card-full">
