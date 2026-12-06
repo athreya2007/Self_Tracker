@@ -2,6 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import webPush from 'web-push';
+import { MongoClient } from 'mongodb';
+
+let mongoCollection = null;
+async function getMongoCollection() {
+  if (mongoCollection) return mongoCollection;
+  const uri = process.env.MONGODB_URI;
+  if (!uri) return null;
+  const client = new MongoClient(uri);
+  await client.connect();
+  mongoCollection = client.db('self_dev_tracker').collection('app_state');
+  return mongoCollection;
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -77,6 +89,21 @@ function createSeedData() {
       }
     ],
     dailyScores: scores,
+    rewards: [],
+    meals: [],
+    workouts: [],
+    profile: {
+      name: '',
+      goal: '',
+      bio: '',
+      workoutPlan: '',
+      weeklySchedule: {},
+      targetCalories: 2000,
+      targetProtein: 120,
+      targetCarbs: 250,
+      targetFat: 65,
+      targetFiber: 30
+    },
     pushSubscriptions: [],
     settings: {
       emailTo: process.env.EMAIL_TO || '',
@@ -96,6 +123,18 @@ export function loadDb() {
   }
   const raw = fs.readFileSync(DB_PATH, 'utf-8');
   const db = JSON.parse(raw);
+  if (!db.rewards) {
+    db.rewards = [];
+  }
+  if (!db.meals) {
+    db.meals = [];
+  }
+  if (!db.workouts) {
+    db.workouts = [];
+  }
+  if (!db.profile) {
+    db.profile = { name: '', goal: '', bio: '' };
+  }
   if (!db.vapidKeys) {
     db.vapidKeys = webPush.generateVAPIDKeys();
     saveDb(db);
@@ -108,6 +147,11 @@ export function saveDb(db) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf-8');
+  if (process.env.MONGODB_URI) {
+    getMongoCollection()
+      .then((col) => col?.updateOne({ _id: 'main' }, { $set: { data: db } }, { upsert: true }))
+      .catch(() => {});
+  }
 }
 
 export function recalculateScoreForDate(db, dateStr) {
@@ -140,4 +184,15 @@ export function recalculateScoreForDate(db, dateStr) {
   };
 
   return db.dailyScores[dateStr];
+}
+
+export function checkUnlockedRewards(db, currentScore) {
+  const newlyUnlocked = [];
+  for (const r of db.rewards || []) {
+    if (!r.unlocked && currentScore >= r.targetScore) {
+      r.unlocked = true;
+      newlyUnlocked.push(r);
+    }
+  }
+  return newlyUnlocked;
 }

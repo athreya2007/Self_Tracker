@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#16a34a" />
   <title>Self-Dev Tracker</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
@@ -16,6 +17,13 @@
         <h1>Self-Dev Tracker</h1>
         <p class="subtitle" id="todayLabel">Loading...</p>
       </div>
+      <nav class="pill-nav" aria-label="Primary">
+        <button class="nav-pill active" data-page="home" type="button">Home</button>
+        <button class="nav-pill" data-page="nutrition" type="button">Nutrition</button>
+        <button class="nav-pill" data-page="activity" type="button">Activity</button>
+        <button class="nav-pill" data-page="rewards" type="button">Rewards</button>
+        <button class="nav-pill" data-page="profile" type="button">Profile</button>
+      </nav>
       <div class="header-actions">
         <div class="score-pill" id="scorePill">
           <span class="score-label">Momentum</span>
@@ -26,7 +34,7 @@
       </div>
     </header>
 
-    <main class="grid">
+    <main class="grid" id="page-home">
       <section class="card card-full">
         <div class="card-header">
           <h2>Daily Momentum Graph</h2>
@@ -68,6 +76,7 @@
         </div>
         <form class="coach-form" id="coachForm">
           <input type="text" id="coachInput" placeholder="Ask your AI Coach..." required />
+          <button class="btn btn-outline" id="coachMicBtn" type="button">Speak Live</button>
           <button class="btn btn-primary" type="submit">Ask</button>
         </form>
       </section>
@@ -84,6 +93,135 @@
           <button class="btn btn-outline" id="testPushBtn" type="button">Send Test Push</button>
         </div>
         <p class="status-msg" id="statusMsg"></p>
+      </section>
+    </main>
+
+    <main class="grid hidden" id="page-nutrition">
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>Daily Calorie &amp; Macro Rings</h2>
+          <span class="hint" id="nutritionTotals">Today: 0 kcal</span>
+        </div>
+        <div class="rings-layout">
+          <div class="ring-card ring-main" id="ring-calories"></div>
+          <div class="rings-macros">
+            <div class="ring-card" id="ring-protein"></div>
+            <div class="ring-card" id="ring-carbs"></div>
+            <div class="ring-card" id="ring-fat"></div>
+            <div class="ring-card" id="ring-fiber"></div>
+          </div>
+        </div>
+      </section>
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>Log Meal</h2>
+          <span class="hint">Enter any Indian food &amp; portion</span>
+        </div>
+        <form class="task-form" id="nutritionForm">
+          <input type="text" id="foodInput" placeholder="Food item (e.g., Rice, Chapati, Dal)" required />
+          <input type="number" id="foodAmount" placeholder="Amount" min="0.1" step="any" required style="width: 110px;" />
+          <select id="foodUnit" style="width: 100px; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.5rem; font: inherit;">
+            <option value="g">g</option>
+            <option value="pcs">pcs</option>
+            <option value="bowl">bowl</option>
+            <option value="cup">cup</option>
+            <option value="ml">ml</option>
+          </select>
+          <button class="btn btn-primary" id="logMealBtn" type="submit">Log Meal</button>
+        </form>
+        <ul class="task-list" id="mealList"></ul>
+      </section>
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>Daily Calorie Progress Graph</h2>
+          <span class="hint">Your daily calorie intake over time</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="nutritionChart" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
+        </div>
+        <ul class="task-list" id="mealHistoryList" style="margin-top: 0.75rem;"></ul>
+      </section>
+    </main>
+
+    <main class="grid hidden" id="page-activity">
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>Physical Activity &amp; Progression</h2>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span class="hint" id="activitySummary">Today: 0 sets</span>
+            <button class="btn btn-outline btn-sm" id="syncHevyBtn" type="button">Sync Hevy</button>
+          </div>
+        </div>
+        <p class="hint" id="activityPlanPreview" style="margin: 0 0 0.65rem; font-weight: 600; color: var(--text);"></p>
+        <div class="task-form" style="margin-bottom: 0.85rem;">
+          <input type="text" id="quickAddExerciseInput" placeholder="Add another exercise for today..." />
+          <button class="btn btn-outline" id="quickAddExerciseBtn" type="button">+ Add Exercise</button>
+        </div>
+        <div id="activityList"></div>
+      </section>
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>Strength &amp; Reps Progression Graph</h2>
+          <div style="display:flex; gap:0.35rem;">
+            <button class="btn btn-outline btn-sm" id="actRangeWeek" type="button">Weekly</button>
+            <button class="btn btn-outline btn-sm" id="actRangeMonth" type="button">Monthly</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="activityChart" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
+        </div>
+      </section>
+    </main>
+
+    <main class="grid hidden" id="page-rewards">
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>Rewards (Momentum Goals)</h2>
+          <span class="hint">Set items you want to buy—unlocks when you hit the momentum target</span>
+        </div>
+        <form class="task-form" id="rewardForm">
+          <input type="text" id="rewardTitleInput" placeholder="e.g., New headphones, Coffee treat..." required />
+          <input type="number" id="rewardTargetInput" placeholder="Target momentum (e.g. 20)" min="1" required style="width: 190px;" />
+          <button class="btn btn-primary" type="submit">Add Reward</button>
+        </form>
+        <ul class="task-list" id="rewardList"></ul>
+      </section>
+    </main>
+
+    <main class="grid hidden" id="page-profile">
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>Your Profile</h2>
+          <span class="hint" id="profileStatus">Tell your AI Coach who you are</span>
+        </div>
+        <form class="profile-form" id="profileForm">
+          <label>
+            <span>Name</span>
+            <input type="text" id="profileName" placeholder="Your name" />
+          </label>
+          <label>
+            <span>Main Self-Development Goal</span>
+            <input type="text" id="profileGoal" placeholder="e.g., Build daily coding & fitness habits" />
+          </label>
+          <label>
+            <span>Short Description About You</span>
+            <textarea id="profileBio" rows="3" placeholder="A few lines about your background, interests, or what keeps you motivated..."></textarea>
+          </label>
+          <label>
+            <span>Weekly Workout Schedule (Split &amp; Exercises per Day)</span>
+            <div id="weeklyScheduleEditor" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+          </label>
+          <div class="macro-targets-grid">
+            <label><span>Daily Calories (kcal)</span><input type="number" id="targetCalories" min="1" placeholder="2000" /></label>
+            <label><span>Protein Target (g)</span><input type="number" id="targetProtein" min="1" placeholder="120" /></label>
+            <label><span>Carbs Target (g)</span><input type="number" id="targetCarbs" min="1" placeholder="250" /></label>
+            <label><span>Fat Target (g)</span><input type="number" id="targetFat" min="1" placeholder="65" /></label>
+            <label><span>Fiber Target (g)</span><input type="number" id="targetFiber" min="1" placeholder="30" /></label>
+          </div>
+          <div>
+            <button class="btn btn-primary" type="submit">Save Profile</button>
+          </div>
+        </form>
       </section>
     </main>
   </div>

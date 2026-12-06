@@ -1,7 +1,7 @@
 :root {
-  --bg: #f8fafc;
+  --bg: #ffffff;
   --card: #ffffff;
-  --surface: #f1f5f9;
+  --surface: #f8fafc;
   --border: #e2e8f0;
   --text: #0f172a;
   --muted: #64748b;
@@ -17,16 +17,18 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.5;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 .app {
-  max-width: 980px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 1.25rem;
+  padding: 1.5rem 2rem;
 }
 
 .header {
@@ -40,7 +42,9 @@ body {
 
 .header h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--text);
 }
 
@@ -108,7 +112,9 @@ body {
 
 .card-header h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .hint {
@@ -118,7 +124,7 @@ body {
 
 .chart-wrap {
   width: 100%;
-  height: 210px;
+  height: 260px;
 }
 
 #momentumChart {
@@ -288,8 +294,161 @@ textarea {
   min-height: 1.2em;
 }
 
+.hidden {
+  display: none !important;
+}
+
+.pill-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem;
+}
+
+.nav-pill {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.nav-pill.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.profile-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.macro-targets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.rings-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.rings-macros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 1fr));
+  gap: 1rem;
+  flex: 1;
+}
+
+.ring-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+}
+
+.ring-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.ring-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 @media (max-width: 720px) {
+  .rings-macros {
+    grid-template-columns: repeat(2, minmax(100px, 1fr));
+  }
+}
+
+.hevy-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.hevy-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+}
+
+.hevy-stat-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.hevy-stat-val {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.hevy-exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.hevy-exercise-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--green);
+  margin-bottom: 0.45rem;
+}
+
+.hevy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.hevy-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.hevy-table td {
+  padding: 0.35rem 0.4rem;
+}
+
+@media (max-width: 720px) {
+  .app {
+    padding: 1rem;
+  }
   .grid {
     grid-template-columns: 1fr;
+  }
+  .chart-wrap {
+    height: 200px;
   }
 }
