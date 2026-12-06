@@ -1,0 +1,17 @@
+{
+  "name": "Self-Dev Tracker",
+  "short_name": "SelfDev",
+  "description": "Personal notepad, daily task momentum tracker, and progress graph.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

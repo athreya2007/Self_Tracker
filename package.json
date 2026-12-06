@@ -1,0 +1,18 @@
+{
+  "name": "self-dev-tracker",
+  "version": "1.0.0",
+  "description": "Self-development notepad, daily task momentum tracker, and PWA with Web Push & Email notifications",
+  "main": "server/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.16",
+    "web-push": "^3.6.7"
+  }
+}
